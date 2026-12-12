@@ -31,6 +31,22 @@ Driver support for FusionIO cards had been lagging behind kernel releases, effec
 ## Releases
 We've abandoned the notion of releases, Generally `main` should be checked out. `main` is completely backwards compatible for all **5**, **6** and **7** kernels. The latest working tested kernel is **7.0.4**.
 
+## DMA addressing in this fork
+
+This fork adds the read-only-at-runtime module parameter `dma32_clamp` in
+`root/usr/src/iomemory-vsl-3.2.16/driver_init.c` (PR #5). The default `1`
+clamps device DMA addressing to 32 bits and keeps coherent rings in ZONE_DMA32,
+preserving the NUMA1 attach fix. A value of `0` uses the full DMA mask supported
+by the hardware. The implementation in `pci.c` applies the choice to both the
+DMA mask and coherent allocation.
+
+Select a value only from host-specific evidence: the 32-bit clamp can force
+swiotlb bounce buffering on some IOMMU configurations. This documentation does
+not authorize unloading a live storage driver or changing an installed module.
+No driver was loaded and no storage I/O was run for this documentation refresh.
+The offline regression harness is `tests/test_dma32_alloc.py`; it covers the
+default clamp and the `dma32_clamp=0` path without accessing a device.
+
 ## Important Note for newer Linux Kernels
 Starting with Linux kernel 5.4.0, significant changes to the kernel were made that require additional boot time kernel flags for this driver to work. These affect AMD CPUs starting with 5.4.0, and Intel CPUs after about kernel 5.8.0. 
 
